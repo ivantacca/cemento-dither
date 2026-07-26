@@ -137,13 +137,54 @@ var lowresInvertedAscii = (r, g, b) => {
 };
 var lowresInvertedAscii_default = lowresInvertedAscii;
 
+// src/templates/dotMatrix.ts
+var DOT_GLYPHS = [" ", ".", "\xB7", "\u2022", "\u25CF"];
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function lerpColor(start, end, t) {
+  const [r1, g1, b1] = hexToRgb(start);
+  const [r2, g2, b2] = hexToRgb(end);
+  const r = Math.round(r1 + (r2 - r1) * t);
+  const g = Math.round(g1 + (g2 - g1) * t);
+  const b = Math.round(b1 + (b2 - b1) * t);
+  return `rgb(${r},${g},${b})`;
+}
+function pseudoRandom(r, g, b) {
+  const n = Math.sin(r * 12.9898 + g * 78.233 + b * 37.719) * 43758.5453;
+  return n - Math.floor(n);
+}
+function createDotMatrix(options = {}) {
+  const {
+    backgroundColor = "#1a0f00",
+    dotColorStart = "#7a3d00",
+    dotColorEnd = "#ffcc33",
+    jitter = 0.06,
+    maxDotScale = 1.1
+  } = options;
+  const dotMatrix2 = (r, g, b) => {
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+    const noise = jitter * (pseudoRandom(r, g, b) - 0.5);
+    const t = Math.min(1, Math.max(0, luminance / 255 + noise));
+    const char = DOT_GLYPHS[Math.min(DOT_GLYPHS.length - 1, Math.floor(t * DOT_GLYPHS.length))];
+    const color = lerpColor(dotColorStart, dotColorEnd, t);
+    return { char, color, background: backgroundColor };
+  };
+  dotMatrix2.meta = { fontScale: maxDotScale };
+  return dotMatrix2;
+}
+var dotMatrix = createDotMatrix();
+var dotMatrix_default = dotMatrix;
+
 // src/templates/index.ts
 var templates = {
   ascii: ascii_default,
   analog: analog_default,
   sorted: sorted_default,
   lowres: lowres_default,
-  lowresInvertedAscii: lowresInvertedAscii_default
+  lowresInvertedAscii: lowresInvertedAscii_default,
+  dotMatrix: dotMatrix_default
 };
 var TEMPLATE_NAMES = Object.keys(templates);
 
@@ -397,6 +438,8 @@ export {
   TEMPLATE_NAMES,
   analog_default as analog,
   ascii_default as ascii,
+  createDotMatrix,
+  dotMatrix_default as dotMatrix,
   ensureFontLoaded,
   loadFFmpeg,
   lowres_default as lowres,
