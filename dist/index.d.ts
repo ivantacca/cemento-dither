@@ -44,25 +44,23 @@ declare const lowres: Template;
 
 declare const lowresInvertedAscii: Template;
 
-interface DotMatrixOptions {
-    /** Cell background for dark/no-dot areas. Defaults to a near-black amber, `'#1a0f00'`. */
-    backgroundColor?: string;
-    /** Dot color at the darkest visible brightness. Defaults to `'#7a3d00'`. */
-    dotColorStart?: string;
-    /** Dot color at full brightness. Defaults to `'#ffcc33'`. */
-    dotColorEnd?: string;
-    /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical dot grid. Defaults to `0.06`. */
+interface PixelMatrixOptions {
+    /** Tile color at the darkest visible brightness. Defaults to `'#7a3d00'`. */
+    tileColorStart?: string;
+    /** Tile color at full brightness. Defaults to `'#ffcc33'`. */
+    tileColorEnd?: string;
+    /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical tile grid. Defaults to `0.06`. */
     jitter?: number;
-    /** Scales the largest dot glyph relative to its cell (wired to `template.meta.fontScale`). Defaults to `1.1`. */
-    maxDotScale?: number;
+    /** Scales the largest tile glyph relative to its cell (wired to `template.meta.fontScale`). Defaults to `1`. */
+    maxTileScale?: number;
 }
 /**
- * Dot-matrix / stippling halftone: luminance drives both dot size (via the glyph ramp,
- * biggest scaled up through `.meta.fontScale`) and a duotone amber gradient color, over a
- * near-black background — an LED-matrix / thermal-camera look.
+ * Pixel-matrix halftone: luminance drives both tile fill (via a square block-shading glyph
+ * ramp) and a duotone amber gradient color. Background is left transparent/neutral — this
+ * template never paints one.
  */
-declare function createDotMatrix(options?: DotMatrixOptions): Template;
-declare const dotMatrix: Template;
+declare function createPixelMatrix(options?: PixelMatrixOptions): Template;
+declare const pixelMatrix: Template;
 
 declare const templates: Record<string, Template>;
 declare const TEMPLATE_NAMES: string[];
@@ -159,4 +157,4 @@ declare function loadFFmpeg({ coreURL, wasmURL }: LoadFFmpegConfig): Promise<FFm
  */
 declare function ensureFontLoaded(family: string, weight?: number): Promise<void>;
 
-export { type CanvasContext2D, DEFAULT_FONT, type DotMatrixOptions, type EmbeddedFont, type GlyphPathProvider, type LoadFFmpegConfig, type Phase, type Pixel, type ProcessVideoOptions, type RenderFont, type RenderTemplateOptions, type RenderTemplateSVGOptions, TEMPLATE_NAMES, type Template, type TemplateMeta, analog, ascii, createDotMatrix, dotMatrix, ensureFontLoaded, loadFFmpeg, lowres, lowresInvertedAscii, processVideo, renderTemplateToContext, renderTemplateToSVG, sorted, templates };
+export { type CanvasContext2D, DEFAULT_FONT, type EmbeddedFont, type GlyphPathProvider, type LoadFFmpegConfig, type Phase, type Pixel, type PixelMatrixOptions, type ProcessVideoOptions, type RenderFont, type RenderTemplateOptions, type RenderTemplateSVGOptions, TEMPLATE_NAMES, type Template, type TemplateMeta, analog, ascii, createPixelMatrix, ensureFontLoaded, loadFFmpeg, lowres, lowresInvertedAscii, pixelMatrix, processVideo, renderTemplateToContext, renderTemplateToSVG, sorted, templates };

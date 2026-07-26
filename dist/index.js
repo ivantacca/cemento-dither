@@ -137,8 +137,8 @@ var lowresInvertedAscii = (r, g, b) => {
 };
 var lowresInvertedAscii_default = lowresInvertedAscii;
 
-// src/templates/dotMatrix.ts
-var DOT_GLYPHS = [" ", ".", "\xB7", "\u2022", "\u25CF"];
+// src/templates/pixelMatrix.ts
+var TILE_GLYPHS = [" ", "\u2591", "\u2592", "\u2593", "\u2588"];
 function hexToRgb(hex) {
   const n = parseInt(hex.replace("#", ""), 16);
   return [n >> 16 & 255, n >> 8 & 255, n & 255];
@@ -155,27 +155,26 @@ function pseudoRandom(r, g, b) {
   const n = Math.sin(r * 12.9898 + g * 78.233 + b * 37.719) * 43758.5453;
   return n - Math.floor(n);
 }
-function createDotMatrix(options = {}) {
+function createPixelMatrix(options = {}) {
   const {
-    backgroundColor = "#1a0f00",
-    dotColorStart = "#7a3d00",
-    dotColorEnd = "#ffcc33",
+    tileColorStart = "#7a3d00",
+    tileColorEnd = "#ffcc33",
     jitter = 0.06,
-    maxDotScale = 1.1
+    maxTileScale = 1
   } = options;
-  const dotMatrix2 = (r, g, b) => {
+  const pixelMatrix2 = (r, g, b) => {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     const noise = jitter * (pseudoRandom(r, g, b) - 0.5);
     const t = Math.min(1, Math.max(0, luminance / 255 + noise));
-    const char = DOT_GLYPHS[Math.min(DOT_GLYPHS.length - 1, Math.floor(t * DOT_GLYPHS.length))];
-    const color = lerpColor(dotColorStart, dotColorEnd, t);
-    return { char, color, background: backgroundColor };
+    const char = TILE_GLYPHS[Math.min(TILE_GLYPHS.length - 1, Math.floor(t * TILE_GLYPHS.length))];
+    const color = lerpColor(tileColorStart, tileColorEnd, t);
+    return { char, color, background: "transparent" };
   };
-  dotMatrix2.meta = { fontScale: maxDotScale };
-  return dotMatrix2;
+  pixelMatrix2.meta = { fontScale: maxTileScale };
+  return pixelMatrix2;
 }
-var dotMatrix = createDotMatrix();
-var dotMatrix_default = dotMatrix;
+var pixelMatrix = createPixelMatrix();
+var pixelMatrix_default = pixelMatrix;
 
 // src/templates/index.ts
 var templates = {
@@ -184,7 +183,7 @@ var templates = {
   sorted: sorted_default,
   lowres: lowres_default,
   lowresInvertedAscii: lowresInvertedAscii_default,
-  dotMatrix: dotMatrix_default
+  pixelMatrix: pixelMatrix_default
 };
 var TEMPLATE_NAMES = Object.keys(templates);
 
@@ -438,12 +437,12 @@ export {
   TEMPLATE_NAMES,
   analog_default as analog,
   ascii_default as ascii,
-  createDotMatrix,
-  dotMatrix_default as dotMatrix,
+  createPixelMatrix,
   ensureFontLoaded,
   loadFFmpeg,
   lowres_default as lowres,
   lowresInvertedAscii_default as lowresInvertedAscii,
+  pixelMatrix_default as pixelMatrix,
   processVideo,
   renderTemplateToContext,
   renderTemplateToSVG,

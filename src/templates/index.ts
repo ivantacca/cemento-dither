@@ -3,7 +3,7 @@ import analog from './analog.js'
 import sorted from './sorted.js'
 import lowres from './lowres.js'
 import lowresInvertedAscii from './lowresInvertedAscii.js'
-import dotMatrix, { createDotMatrix } from './dotMatrix.js'
+import pixelMatrix, { createPixelMatrix } from './pixelMatrix.js'
 import type { Template } from '../types.js'
 
 export const templates: Record<string, Template> = {
@@ -12,9 +12,9 @@ export const templates: Record<string, Template> = {
   sorted,
   lowres,
   lowresInvertedAscii,
-  dotMatrix,
+  pixelMatrix,
 }
 
 export const TEMPLATE_NAMES = Object.keys(templates)
 
-export { ascii, analog, sorted, lowres, lowresInvertedAscii, dotMatrix, createDotMatrix }
+export { ascii, analog, sorted, lowres, lowresInvertedAscii, pixelMatrix, createPixelMatrix }
