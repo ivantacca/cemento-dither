@@ -2,7 +2,7 @@
 
 Dithering, synthetization and ASCII-art video effects, powered by [ffmpeg-wasm](https://github.com/ffmpegwasm/ffmpeg.wasm).
 
-This package is the shared core extracted from [cemento-dither-app](https://github.com/ivantacca/cemento-dither-app). It contains the per-pixel render "templates" (`ascii`, `analog`, `sorted`, `lowres`, `lowresInvertedAscii`) and the ffmpeg pipeline that applies one of them to every frame of a video, but it does **not** manage ffmpeg-wasm's lifecycle itself.
+This package is the shared core extracted from [cemento-dither-app](https://github.com/ivantacca/cemento-dither-app). It contains the per-pixel render "templates" (`ascii`, `analog`, `sorted`, `lowres`, `lowresInvertedAscii`, `pixelMatrix`) and the ffmpeg pipeline that applies one of them to every frame of a video, but it does **not** manage ffmpeg-wasm's lifecycle itself.
 
 ## Why you bring your own FFmpeg instance
 
@@ -36,7 +36,7 @@ import { processVideo, templates } from 'cemento-dither'
 const outputBlob = await processVideo({
   ffmpeg,
   file: videoFile,           // File | Blob
-  template: templates.ascii, // or templates.analog / sorted / lowres / lowresInvertedAscii
+  template: templates.ascii, // or templates.analog / sorted / lowres / lowresInvertedAscii / pixelMatrix
   resolution: 10,            // pixel-block size
   scale: 1,                  // output upscale factor
   font: { family: 'JetBrains Mono', weight: 400 }, // optional — defaults to Space Mono 400
@@ -79,10 +79,28 @@ renderTemplateToContext(
 )
 ```
 
+### Pixel-matrix halftone (`pixelMatrix`)
+
+`pixelMatrix` renders a square-tile halftone: a block-shading glyph per cell (` `, `░`, `▒`, `▓`, `█`) over a duotone amber gradient — luminance drives both how "filled" the tile looks and where its color falls between a dark and a bright amber. It never paints a background (`background` is always `'transparent'`) so it composites over whatever's underneath. Use it like any other template (`templates.pixelMatrix`), or build a customized one with `createPixelMatrix`:
+
+```ts
+import { createPixelMatrix, renderTemplateToContext } from 'cemento-dither'
+
+const pixelMatrix = createPixelMatrix({
+  tileColorStart: '#7a3d00', // dimmest visible tile
+  tileColorEnd: '#fff2cc',   // brightest tile
+  jitter: 0.06,              // 0..1 — luminance-bucket noise, breaks up mechanical banding
+  maxTileScale: 1,           // biggest tile glyph's size relative to its cell
+})
+
+renderTemplateToContext(imageData, pixelMatrix, { resolution: 10, scale: 1 }, ctx)
+```
+
 ## API
 
-- `templates: Record<string, Template>` — the 5 built-in templates, keyed by name.
+- `templates: Record<string, Template>` — the 6 built-in templates, keyed by name.
 - `TEMPLATE_NAMES: string[]` — `Object.keys(templates)`.
+- `createPixelMatrix(options?: PixelMatrixOptions): Template` — builds a customized `pixelMatrix` template (`tileColorStart`, `tileColorEnd`, `jitter`, `maxTileScale`, all optional).
 - `processVideo(options: ProcessVideoOptions): Promise<Blob>` — runs extract → per-frame render → re-encode against the given `ffmpeg` instance, waits for `font` to be ready, and returns the output mp4 as a `Blob`.
 - `renderTemplateToContext(imageData, template, { resolution, scale, font }, ctx)` — draws one frame through a template onto any 2D canvas context.
 - `ensureFontLoaded(family: string, weight?: number): Promise<void>` — waits for a font already registered on the page (via `<link>`, `@font-face`, or `FontFace`) to be ready for Canvas2D. Does not fetch or register fonts itself.

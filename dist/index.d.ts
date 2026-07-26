@@ -44,6 +44,24 @@ declare const lowres: Template;
 
 declare const lowresInvertedAscii: Template;
 
+interface PixelMatrixOptions {
+    /** Tile color at the darkest visible brightness. Defaults to `'#7a3d00'`. */
+    tileColorStart?: string;
+    /** Tile color at full brightness. Defaults to `'#ffcc33'`. */
+    tileColorEnd?: string;
+    /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical tile grid. Defaults to `0.06`. */
+    jitter?: number;
+    /** Scales the largest tile glyph relative to its cell (wired to `template.meta.fontScale`). Defaults to `1`. */
+    maxTileScale?: number;
+}
+/**
+ * Pixel-matrix halftone: luminance drives both tile fill (via a square block-shading glyph
+ * ramp) and a duotone amber gradient color. Background is left transparent/neutral — this
+ * template never paints one.
+ */
+declare function createPixelMatrix(options?: PixelMatrixOptions): Template;
+declare const pixelMatrix: Template;
+
 declare const templates: Record<string, Template>;
 declare const TEMPLATE_NAMES: string[];
 
@@ -139,4 +157,4 @@ declare function loadFFmpeg({ coreURL, wasmURL }: LoadFFmpegConfig): Promise<FFm
  */
 declare function ensureFontLoaded(family: string, weight?: number): Promise<void>;
 
-export { type CanvasContext2D, DEFAULT_FONT, type EmbeddedFont, type GlyphPathProvider, type LoadFFmpegConfig, type Phase, type Pixel, type ProcessVideoOptions, type RenderFont, type RenderTemplateOptions, type RenderTemplateSVGOptions, TEMPLATE_NAMES, type Template, type TemplateMeta, analog, ascii, ensureFontLoaded, loadFFmpeg, lowres, lowresInvertedAscii, processVideo, renderTemplateToContext, renderTemplateToSVG, sorted, templates };
+export { type CanvasContext2D, DEFAULT_FONT, type EmbeddedFont, type GlyphPathProvider, type LoadFFmpegConfig, type Phase, type Pixel, type PixelMatrixOptions, type ProcessVideoOptions, type RenderFont, type RenderTemplateOptions, type RenderTemplateSVGOptions, TEMPLATE_NAMES, type Template, type TemplateMeta, analog, ascii, createPixelMatrix, ensureFontLoaded, loadFFmpeg, lowres, lowresInvertedAscii, pixelMatrix, processVideo, renderTemplateToContext, renderTemplateToSVG, sorted, templates };
