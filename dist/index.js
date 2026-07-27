@@ -177,12 +177,14 @@ var asciiMatrix = createAsciiMatrix();
 var asciiMatrix_default = asciiMatrix;
 
 // src/templates/dotMatrix9.ts
-var LIT_PATTERNS = [
-  [false, false, false, false, false, false, false, false, false],
-  [false, false, false, false, true, false, false, false, false],
-  [false, true, false, true, false, true, false, true, false],
-  [false, true, false, true, true, true, false, true, false],
-  [true, true, true, true, true, true, true, true, true]
+var LEVELS = [
+  { lit: [false, false, false, false, false, false, false, false, false], opacity: 1 },
+  { lit: [false, false, false, false, true, false, false, false, false], opacity: 0.65 },
+  { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.65 },
+  { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.65 },
+  { lit: [false, true, false, true, false, true, false, true, false], opacity: 1 },
+  { lit: [true, false, true, false, false, false, true, false, true], opacity: 1 },
+  { lit: [true, false, true, false, true, false, true, false, true], opacity: 1 }
 ];
 function pseudoRandom2(r, g, b) {
   const n = Math.sin(r * 12.9898 + g * 78.233 + b * 37.719) * 43758.5453;
@@ -194,8 +196,8 @@ function createDotMatrix9(options = {}) {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     const noise = jitter * (pseudoRandom2(r, g, b) - 0.5);
     const t = Math.min(1, Math.max(0, luminance / 255 + noise));
-    const lit = LIT_PATTERNS[Math.min(LIT_PATTERNS.length - 1, Math.floor(t * LIT_PATTERNS.length))];
-    return { lit, color: litColor, background: "transparent" };
+    const level = LEVELS[Math.min(LEVELS.length - 1, Math.floor(t * LEVELS.length))];
+    return { lit: level.lit, color: litColor, background: "transparent", opacity: level.opacity };
   };
   dotMatrix92.meta = { shape: "nonuple", tileGap: gap };
   return dotMatrix92;
@@ -235,6 +237,7 @@ function renderTemplateToContext(imageData, template, { resolution, scale = 1, f
       const cellH = resolution * scaleY;
       if (isNonuple) {
         const pixel2 = template(data[idx], data[idx + 1], data[idx + 2]);
+        ctx.globalAlpha = 1;
         ctx.fillStyle = pixel2.background;
         ctx.fillRect(cellX, cellY, cellW, cellH);
         const subW = cellW / 3;
@@ -243,6 +246,7 @@ function renderTemplateToContext(imageData, template, { resolution, scale = 1, f
         const gapW = subW * tileGap;
         const gapH = subH * tileGap;
         ctx.fillStyle = pixel2.color;
+        ctx.globalAlpha = pixel2.opacity ?? 1;
         for (let i = 0; i < 9; i++) {
           if (!pixel2.lit[i]) continue;
           ctx.fillRect(
@@ -252,6 +256,7 @@ function renderTemplateToContext(imageData, template, { resolution, scale = 1, f
             Math.max(0, subH - gapH)
           );
         }
+        ctx.globalAlpha = 1;
         continue;
       }
       const pixel = template(data[idx], data[idx + 1], data[idx + 2]);
@@ -352,13 +357,14 @@ function renderTemplateToSVG(imageData, template, { resolution, scale = 1, font,
     const tileSize = Math.max(0, subW - gapW);
     const rects = [];
     for (const { x, y, pixel } of cells) {
-      const { lit, color } = pixel;
+      const { lit, color, opacity } = pixel;
       if (color === "transparent") continue;
+      const opacityAttr = opacity !== void 0 && opacity !== 1 ? ` fill-opacity="${opacity}"` : "";
       for (let i = 0; i < 9; i++) {
         if (!lit[i]) continue;
         const sx = x * scale + i % 3 * subW + gapW / 2;
         const sy = y * scale + Math.floor(i / 3) * subW + gapW / 2;
-        rects.push(`<rect x="${sx}" y="${sy}" width="${tileSize}" height="${tileSize}" fill="${escapeXML(color)}"/>`);
+        rects.push(`<rect x="${sx}" y="${sy}" width="${tileSize}" height="${tileSize}" fill="${escapeXML(color)}"${opacityAttr}/>`);
       }
     }
     parts.push(...rects);

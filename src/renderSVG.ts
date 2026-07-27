@@ -160,13 +160,14 @@ export function renderTemplateToSVG(
     const tileSize = Math.max(0, subW - gapW)
     const rects: string[] = []
     for (const { x, y, pixel } of cells) {
-      const { lit, color } = pixel as NonuplePixel
+      const { lit, color, opacity } = pixel as NonuplePixel
       if (color === 'transparent') continue
+      const opacityAttr = opacity !== undefined && opacity !== 1 ? ` fill-opacity="${opacity}"` : ''
       for (let i = 0; i < 9; i++) {
         if (!lit[i]) continue
         const sx = x * scale + (i % 3) * subW + gapW / 2
         const sy = y * scale + Math.floor(i / 3) * subW + gapW / 2
-        rects.push(`<rect x="${sx}" y="${sy}" width="${tileSize}" height="${tileSize}" fill="${escapeXML(color)}"/>`)
+        rects.push(`<rect x="${sx}" y="${sy}" width="${tileSize}" height="${tileSize}" fill="${escapeXML(color)}"${opacityAttr}/>`)
       }
     }
     parts.push(...rects)

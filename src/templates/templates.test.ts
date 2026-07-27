@@ -67,16 +67,30 @@ describe('templates', () => {
     expect(pixel.background).toBe('transparent')
   })
 
-  it('dotMatrix9 maps white to the fully-lit 3x3 pattern', () => {
-    const pixel = templates.dotMatrix9(255, 255, 255) as { lit: boolean[] }
-    expect(pixel.lit).toEqual([true, true, true, true, true, true, true, true, true])
+  it('dotMatrix9 maps white to the brightest level: corners+center @ 100% opacity', () => {
+    const pixel = templates.dotMatrix9(255, 255, 255) as { lit: boolean[]; opacity?: number }
+    expect(pixel.lit).toEqual([true, false, true, false, true, false, true, false, true])
+    expect(pixel.opacity).toBe(1)
   })
 
-  it('dotMatrix9 (no jitter) maps mid brightness to the center-dot pattern', () => {
+  it('dotMatrix9 (no jitter) walks all 7 brightness levels in order', () => {
     const stable = createDotMatrix9({ jitter: 0 })
-    // luminance/255 ~= 0.3 falls in the second of 5 buckets (center-only)
-    const pixel = stable(77, 77, 77) as { lit: boolean[] }
-    expect(pixel.lit).toEqual([false, false, false, false, true, false, false, false, false])
+    const levels: { lit: boolean[]; opacity: number }[] = [
+      { lit: [false, false, false, false, false, false, false, false, false], opacity: 1 }, // 1: black
+      { lit: [false, false, false, false, true, false, false, false, false], opacity: 0.65 }, // 2: center
+      { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.65 }, // 3: corners
+      { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.65 }, // 4: corners+center
+      { lit: [false, true, false, true, false, true, false, true, false], opacity: 1 }, // 5: cross arms
+      { lit: [true, false, true, false, false, false, true, false, true], opacity: 1 }, // 6: corners
+      { lit: [true, false, true, false, true, false, true, false, true], opacity: 1 }, // 7: corners+center
+    ]
+    // luminance values landing squarely in the middle of each of the 7 buckets
+    const midpointLuminances = [18, 55, 91, 128, 164, 200, 237]
+    midpointLuminances.forEach((v, i) => {
+      const pixel = stable(v, v, v) as { lit: boolean[]; opacity?: number }
+      expect(pixel.lit).toEqual(levels[i].lit)
+      expect(pixel.opacity).toBe(levels[i].opacity)
+    })
   })
 
   it('createDotMatrix9 honors a custom lit color', () => {

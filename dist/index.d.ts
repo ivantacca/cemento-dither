@@ -10,6 +10,8 @@ interface NonuplePixel {
     lit: boolean[];
     color: string;
     background: string;
+    /** 0..1 opacity applied to lit subtiles. Defaults to `1` (fully opaque) when omitted. */
+    opacity?: number;
 }
 interface TemplateMeta {
     fontScale?: number;
@@ -89,10 +91,10 @@ interface DotMatrix9Options {
     gap?: number;
 }
 /**
- * 3x3 dot-matrix halftone: each cell is split into 9 subtiles, and luminance picks one of 5
- * fixed lit patterns (dark -> center dot -> cross -> cross+center -> fully lit), like a
- * physical LED/VFD dot-matrix display. Lit subtiles are a flat `litColor`; unlit subtiles and
- * the cell background are always transparent.
+ * 3x3 dot-matrix halftone: each cell is split into 9 subtiles, and luminance picks one of 7
+ * fixed brightness levels (see `LEVELS` above) — spatial lit patterns combined with opacity,
+ * like a physical LED/VFD dot-matrix display. Lit subtiles are a flat `litColor` at that
+ * level's opacity; unlit subtiles and the cell background are always transparent.
  */
 declare function createDotMatrix9(options?: DotMatrix9Options): Template;
 declare const dotMatrix9: Template;

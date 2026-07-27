@@ -98,7 +98,19 @@ renderTemplateToContext(imageData, asciiMatrix, { resolution: 10, scale: 1 }, ct
 
 ### 3x3 dot-matrix halftone (`dotMatrix9`)
 
-`dotMatrix9` splits each cell into a literal 3×3 grid of 9 subtiles instead of drawing a glyph — luminance picks one of 5 fixed lit patterns, like a physical LED/VFD dot-matrix display doing ordered dithering: fully dark → center dot → a cross (no center) → cross + center → fully lit. Lit subtiles are filled with a flat `litColor` (white by default); unlit subtiles and the cell background are always transparent. Each lit subtile is inset by `gap` on every side, so subtiles never touch each other — either within a cell or across a cell boundary. Because this isn't glyph-based, it sets `.meta.shape = 'nonuple'`, which both `renderTemplateToContext` and `renderTemplateToSVG` recognize and render as 9 small rects per cell instead of text. Use it like any other template (`templates.dotMatrix9`), or customize it with `createDotMatrix9`:
+`dotMatrix9` splits each cell into a literal 3×3 grid of 9 subtiles instead of drawing a glyph — luminance picks one of 7 fixed brightness levels, like a physical LED/VFD dot-matrix display doing ordered dithering. Each level mixes *which* subtiles light up with *how opaque* they are, for more distinguishable steps than a pure lit/unlit pattern would give:
+
+| Level | Lit positions (1-9, row-major) | Opacity |
+| --- | --- | --- |
+| 1 (darkest) | none | — |
+| 2 | 5 (center) | 65% |
+| 3 | 1,3,7,9 (corners) | 65% |
+| 4 | 1,3,5,7,9 (corners + center) | 65% |
+| 5 | 2,4,6,8 (cross arms) | 100% |
+| 6 | 1,3,7,9 (corners) | 100% |
+| 7 (brightest) | 1,3,5,7,9 (corners + center) | 100% |
+
+Lit subtiles are filled with a flat `litColor` (white by default) at that level's opacity; unlit subtiles and the cell background are always transparent. Each lit subtile is inset by `gap` on every side, so subtiles never touch each other — either within a cell or across a cell boundary. Because this isn't glyph-based, it sets `.meta.shape = 'nonuple'`, which both `renderTemplateToContext` and `renderTemplateToSVG` recognize and render as 9 small rects per cell instead of text (opacity via canvas `globalAlpha` / SVG `fill-opacity`). Use it like any other template (`templates.dotMatrix9`), or customize it with `createDotMatrix9`:
 
 ```ts
 import { createDotMatrix9, renderTemplateToContext } from 'cemento-dither'
@@ -124,7 +136,7 @@ renderTemplateToContext(imageData, dotMatrix9, { resolution: 12, scale: 1 }, ctx
 - `loadFFmpeg({ coreURL, wasmURL }): Promise<FFmpeg>` — optional convenience loader.
 - `DEFAULT_FONT: RenderFont` — `{ family: 'Space Mono', weight: 400 }`, the fallback used when no `font` option and no template `meta` apply.
 
-A `Template` is `(r: number, g: number, b: number) => Pixel | NonuplePixel`, optionally with a static `.meta` (`fontScale`, `fontWeight`, `fontFamily`, `shape`) used as a template-level fallback default when no render-time `font` option is passed. Most templates return a `Pixel` (`{ char, color, background }`, drawn as one glyph per cell) — the render-time `font` option always wins over `.meta`'s font hints when provided. A template with `.meta.shape === 'nonuple'` instead returns a `NonuplePixel` (`{ lit: boolean[9], color, background }`), drawn as up to 9 small rects per cell.
+A `Template` is `(r: number, g: number, b: number) => Pixel | NonuplePixel`, optionally with a static `.meta` (`fontScale`, `fontWeight`, `fontFamily`, `shape`) used as a template-level fallback default when no render-time `font` option is passed. Most templates return a `Pixel` (`{ char, color, background }`, drawn as one glyph per cell) — the render-time `font` option always wins over `.meta`'s font hints when provided. A template with `.meta.shape === 'nonuple'` instead returns a `NonuplePixel` (`{ lit: boolean[9], color, background, opacity? }`), drawn as up to 9 small rects per cell — `opacity` (0..1, defaults to `1`) is applied to lit subtiles only.
 
 ## Development
 

@@ -11,6 +11,8 @@ export interface NonuplePixel {
   lit: boolean[]
   color: string
   background: string
+  /** 0..1 opacity applied to lit subtiles. Defaults to `1` (fully opaque) when omitted. */
+  opacity?: number
 }
 
 export interface TemplateMeta {

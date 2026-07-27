@@ -45,6 +45,7 @@ export function renderTemplateToContext(
       if (isNonuple) {
         const pixel = template(data[idx], data[idx + 1], data[idx + 2]) as NonuplePixel
 
+        ctx.globalAlpha = 1
         ctx.fillStyle = pixel.background
         ctx.fillRect(cellX, cellY, cellW, cellH)
 
@@ -54,6 +55,7 @@ export function renderTemplateToContext(
         const gapW = subW * tileGap
         const gapH = subH * tileGap
         ctx.fillStyle = pixel.color
+        ctx.globalAlpha = pixel.opacity ?? 1
         for (let i = 0; i < 9; i++) {
           if (!pixel.lit[i]) continue
           ctx.fillRect(
@@ -63,6 +65,7 @@ export function renderTemplateToContext(
             Math.max(0, subH - gapH)
           )
         }
+        ctx.globalAlpha = 1
         continue
       }
 

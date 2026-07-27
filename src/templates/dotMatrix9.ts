@@ -1,13 +1,28 @@
 import type { Template } from '../types.js'
 
-// Row-major 3x3, index 0..8 = positions 1..9 (top-left to bottom-right).
-// Level 1: dark. 2: center only. 3: cross (no center). 4: cross + center. 5: all lit.
-const LIT_PATTERNS: boolean[][] = [
-  [false, false, false, false, false, false, false, false, false],
-  [false, false, false, false, true, false, false, false, false],
-  [false, true, false, true, false, true, false, true, false],
-  [false, true, false, true, true, true, false, true, false],
-  [true, true, true, true, true, true, true, true, true],
+interface Level {
+  lit: boolean[]
+  opacity: number
+}
+
+// Row-major 3x3, index 0..8 = positions 1..9 (top-left to bottom-right):
+//   1 2 3
+//   4 5 6
+//   7 8 9
+// 7 brightness levels, mixing spatial coverage (which subtiles light up) with opacity, so
+// there are more distinguishable steps than a pure lit/unlit pattern ramp would give:
+//   1: full black                     5: 2,4,6,8 @ 100%
+//   2: center (5) @ 65%               6: 1,3,7,9 @ 100%
+//   3: 1,3,7,9 @ 65%                  7: 1,3,5,7,9 @ 100%
+//   4: 1,3,5,7,9 @ 65%
+const LEVELS: Level[] = [
+  { lit: [false, false, false, false, false, false, false, false, false], opacity: 1 },
+  { lit: [false, false, false, false, true, false, false, false, false], opacity: 0.65 },
+  { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.65 },
+  { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.65 },
+  { lit: [false, true, false, true, false, true, false, true, false], opacity: 1 },
+  { lit: [true, false, true, false, false, false, true, false, true], opacity: 1 },
+  { lit: [true, false, true, false, true, false, true, false, true], opacity: 1 },
 ]
 
 export interface DotMatrix9Options {
@@ -32,10 +47,10 @@ function pseudoRandom(r: number, g: number, b: number): number {
 }
 
 /**
- * 3x3 dot-matrix halftone: each cell is split into 9 subtiles, and luminance picks one of 5
- * fixed lit patterns (dark -> center dot -> cross -> cross+center -> fully lit), like a
- * physical LED/VFD dot-matrix display. Lit subtiles are a flat `litColor`; unlit subtiles and
- * the cell background are always transparent.
+ * 3x3 dot-matrix halftone: each cell is split into 9 subtiles, and luminance picks one of 7
+ * fixed brightness levels (see `LEVELS` above) — spatial lit patterns combined with opacity,
+ * like a physical LED/VFD dot-matrix display. Lit subtiles are a flat `litColor` at that
+ * level's opacity; unlit subtiles and the cell background are always transparent.
  */
 export function createDotMatrix9(options: DotMatrix9Options = {}): Template {
   const { litColor = '#ffffff', jitter = 0.06, gap = 0.25 } = options
@@ -46,9 +61,9 @@ export function createDotMatrix9(options: DotMatrix9Options = {}): Template {
     const noise = jitter * (pseudoRandom(r, g, b) - 0.5)
     const t = Math.min(1, Math.max(0, luminance / 255 + noise))
 
-    const lit = LIT_PATTERNS[Math.min(LIT_PATTERNS.length - 1, Math.floor(t * LIT_PATTERNS.length))]
+    const level = LEVELS[Math.min(LEVELS.length - 1, Math.floor(t * LEVELS.length))]
 
-    return { lit, color: litColor, background: 'transparent' }
+    return { lit: level.lit, color: litColor, background: 'transparent', opacity: level.opacity }
   }
   dotMatrix9.meta = { shape: 'nonuple', tileGap: gap }
 
