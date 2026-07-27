@@ -1,5 +1,5 @@
 import { DEFAULT_FONT, type RenderTemplateOptions } from './renderFrame.js'
-import type { Pixel, Template } from './types.js'
+import type { NonuplePixel, Pixel, Template } from './types.js'
 
 /** A font to inline into the SVG as a base64 `@font-face`, so it renders standalone. */
 export interface EmbeddedFont {
@@ -92,6 +92,7 @@ export function renderTemplateToSVG(
   const { width, height, data } = imageData
   const outW = width * scale
   const outH = height * scale
+  const isNonuple = template.meta?.shape === 'nonuple'
 
   const fontScale = template.meta?.fontScale ?? 1
   const fontWeight = font?.weight ?? template.meta?.fontWeight ?? DEFAULT_FONT.weight
@@ -101,7 +102,7 @@ export function renderTemplateToSVG(
   interface Cell {
     x: number
     y: number
-    pixel: Pixel
+    pixel: Pixel | NonuplePixel
   }
   const cells: Cell[] = []
   const backgroundCounts = new Map<string, number>()
@@ -150,6 +151,25 @@ export function renderTemplateToSVG(
     }
   }
 
+  if (isNonuple) {
+    // Each lit subtile is its own small <rect> — no font/glyph machinery involved.
+    const subW = cellW / 3
+    const rects: string[] = []
+    for (const { x, y, pixel } of cells) {
+      const { lit, color } = pixel as NonuplePixel
+      if (color === 'transparent') continue
+      for (let i = 0; i < 9; i++) {
+        if (!lit[i]) continue
+        const sx = x * scale + (i % 3) * subW
+        const sy = y * scale + Math.floor(i / 3) * subW
+        rects.push(`<rect x="${sx}" y="${sy}" width="${subW}" height="${subW}" fill="${escapeXML(color)}"/>`)
+      }
+    }
+    parts.push(...rects)
+    parts.push('</svg>')
+    return parts.join('')
+  }
+
   // Each distinct glyph is outlined once in <defs> and stamped per cell with <use>;
   // glyphs the provider can't outline (and everything, when no provider) use <text>.
   const defs: string[] = []
@@ -157,27 +177,28 @@ export function renderTemplateToSVG(
   const uses: string[] = []
   const texts: string[] = []
   for (const { x, y, pixel } of cells) {
-    if (pixel.char.trim() === '' || pixel.color === 'transparent') continue
+    const { char, color } = pixel as Pixel
+    if (char.trim() === '' || color === 'transparent') continue
     const cx = x * scale + cellW / 2
     const cy = y * scale + cellW / 2
 
     let glyphId: string | null = null
     if (glyphPaths) {
-      const known = glyphIds.get(pixel.char)
+      const known = glyphIds.get(char)
       if (known !== undefined) {
         glyphId = known
       } else {
-        const d = glyphPaths.getGlyphPath(pixel.char, fontSize)
+        const d = glyphPaths.getGlyphPath(char, fontSize)
         glyphId = d === null ? null : `glyph${glyphIds.size}`
-        glyphIds.set(pixel.char, glyphId)
+        glyphIds.set(char, glyphId)
         if (d !== null) defs.push(`<path id="${glyphId}" d="${escapeXML(d)}"/>`)
       }
     }
 
     if (glyphId !== null) {
-      uses.push(`<use href="#${glyphId}" x="${cx}" y="${cy}" fill="${escapeXML(pixel.color)}"/>`)
+      uses.push(`<use href="#${glyphId}" x="${cx}" y="${cy}" fill="${escapeXML(color)}"/>`)
     } else {
-      texts.push(`<text x="${cx}" y="${cy}" fill="${escapeXML(pixel.color)}">${escapeXML(pixel.char)}</text>`)
+      texts.push(`<text x="${cx}" y="${cy}" fill="${escapeXML(color)}">${escapeXML(char)}</text>`)
     }
   }
 

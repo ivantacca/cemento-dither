@@ -5,13 +5,24 @@ interface Pixel {
     color: string;
     background: string;
 }
+/** A 3x3 grid of subtiles (row-major, index 0..8 = top-left..bottom-right) instead of a glyph. */
+interface NonuplePixel {
+    lit: boolean[];
+    color: string;
+    background: string;
+}
 interface TemplateMeta {
     fontScale?: number;
     fontWeight?: number;
     fontFamily?: string;
+    /** `'nonuple'` templates return a `NonuplePixel` (9 subtiles) instead of a glyph `Pixel`. Defaults to `'glyph'`. */
+    shape?: 'glyph' | 'nonuple';
 }
-/** A template maps a raw RGB pixel to a glyph + colors. Optional `.meta` tunes font rendering. */
-type Template = ((r: number, g: number, b: number) => Pixel) & {
+/**
+ * A template maps a raw RGB pixel to a render unit — a glyph `Pixel` by default, or a 3x3
+ * `NonuplePixel` when `.meta.shape === 'nonuple'`. Optional `.meta` also tunes font rendering.
+ */
+type Template = ((r: number, g: number, b: number) => Pixel | NonuplePixel) & {
     meta?: TemplateMeta;
 };
 type Phase = 'extracting' | 'processing' | 'encoding';
@@ -44,7 +55,7 @@ declare const lowres: Template;
 
 declare const lowresInvertedAscii: Template;
 
-interface PixelMatrixOptions {
+interface AsciiMatrixOptions {
     /** Tile color at the darkest visible brightness. Defaults to `'#7a3d00'`. */
     tileColorStart?: string;
     /** Tile color at full brightness. Defaults to `'#ffcc33'`. */
@@ -55,12 +66,27 @@ interface PixelMatrixOptions {
     maxTileScale?: number;
 }
 /**
- * Pixel-matrix halftone: luminance drives both tile fill (via a square block-shading glyph
+ * ASCII-matrix halftone: luminance drives both tile fill (via a square block-shading glyph
  * ramp) and a duotone amber gradient color. Background is left transparent/neutral — this
  * template never paints one.
  */
-declare function createPixelMatrix(options?: PixelMatrixOptions): Template;
-declare const pixelMatrix: Template;
+declare function createAsciiMatrix(options?: AsciiMatrixOptions): Template;
+declare const asciiMatrix: Template;
+
+interface DotMatrix9Options {
+    /** Fill color for lit subtiles. Defaults to `'#ffffff'`. */
+    litColor?: string;
+    /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical pattern grid. Defaults to `0.06`. */
+    jitter?: number;
+}
+/**
+ * 3x3 dot-matrix halftone: each cell is split into 9 subtiles, and luminance picks one of 5
+ * fixed lit patterns (dark -> center dot -> cross -> cross+center -> fully lit), like a
+ * physical LED/VFD dot-matrix display. Lit subtiles are a flat `litColor`; unlit subtiles and
+ * the cell background are always transparent.
+ */
+declare function createDotMatrix9(options?: DotMatrix9Options): Template;
+declare const dotMatrix9: Template;
 
 declare const templates: Record<string, Template>;
 declare const TEMPLATE_NAMES: string[];
@@ -157,4 +183,4 @@ declare function loadFFmpeg({ coreURL, wasmURL }: LoadFFmpegConfig): Promise<FFm
  */
 declare function ensureFontLoaded(family: string, weight?: number): Promise<void>;
 
-export { type CanvasContext2D, DEFAULT_FONT, type EmbeddedFont, type GlyphPathProvider, type LoadFFmpegConfig, type Phase, type Pixel, type PixelMatrixOptions, type ProcessVideoOptions, type RenderFont, type RenderTemplateOptions, type RenderTemplateSVGOptions, TEMPLATE_NAMES, type Template, type TemplateMeta, analog, ascii, createPixelMatrix, ensureFontLoaded, loadFFmpeg, lowres, lowresInvertedAscii, pixelMatrix, processVideo, renderTemplateToContext, renderTemplateToSVG, sorted, templates };
+export { type AsciiMatrixOptions, type CanvasContext2D, DEFAULT_FONT, type DotMatrix9Options, type EmbeddedFont, type GlyphPathProvider, type LoadFFmpegConfig, type NonuplePixel, type Phase, type Pixel, type ProcessVideoOptions, type RenderFont, type RenderTemplateOptions, type RenderTemplateSVGOptions, TEMPLATE_NAMES, type Template, type TemplateMeta, analog, ascii, asciiMatrix, createAsciiMatrix, createDotMatrix9, dotMatrix9, ensureFontLoaded, loadFFmpeg, lowres, lowresInvertedAscii, processVideo, renderTemplateToContext, renderTemplateToSVG, sorted, templates };

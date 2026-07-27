@@ -2,7 +2,7 @@ import type { Template } from '../types.js'
 
 const TILE_GLYPHS = [' ', '░', '▒', '▓', '█']
 
-export interface PixelMatrixOptions {
+export interface AsciiMatrixOptions {
   /** Tile color at the darkest visible brightness. Defaults to `'#7a3d00'`. */
   tileColorStart?: string
   /** Tile color at full brightness. Defaults to `'#ffcc33'`. */
@@ -35,11 +35,11 @@ function pseudoRandom(r: number, g: number, b: number): number {
 }
 
 /**
- * Pixel-matrix halftone: luminance drives both tile fill (via a square block-shading glyph
+ * ASCII-matrix halftone: luminance drives both tile fill (via a square block-shading glyph
  * ramp) and a duotone amber gradient color. Background is left transparent/neutral — this
  * template never paints one.
  */
-export function createPixelMatrix(options: PixelMatrixOptions = {}): Template {
+export function createAsciiMatrix(options: AsciiMatrixOptions = {}): Template {
   const {
     tileColorStart = '#7a3d00',
     tileColorEnd = '#ffcc33',
@@ -47,7 +47,7 @@ export function createPixelMatrix(options: PixelMatrixOptions = {}): Template {
     maxTileScale = 1,
   } = options
 
-  const pixelMatrix: Template = (r, g, b) => {
+  const asciiMatrix: Template = (r, g, b) => {
     // perceived luminance — weights match human eye sensitivity
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b
     const noise = jitter * (pseudoRandom(r, g, b) - 0.5)
@@ -58,11 +58,11 @@ export function createPixelMatrix(options: PixelMatrixOptions = {}): Template {
 
     return { char, color, background: 'transparent' }
   }
-  pixelMatrix.meta = { fontScale: maxTileScale }
+  asciiMatrix.meta = { fontScale: maxTileScale }
 
-  return pixelMatrix
+  return asciiMatrix
 }
 
-const pixelMatrix: Template = createPixelMatrix()
+const asciiMatrix: Template = createAsciiMatrix()
 
-export default pixelMatrix
+export default asciiMatrix

@@ -137,7 +137,7 @@ var lowresInvertedAscii = (r, g, b) => {
 };
 var lowresInvertedAscii_default = lowresInvertedAscii;
 
-// src/templates/pixelMatrix.ts
+// src/templates/asciiMatrix.ts
 var TILE_GLYPHS = [" ", "\u2591", "\u2592", "\u2593", "\u2588"];
 function hexToRgb(hex) {
   const n = parseInt(hex.replace("#", ""), 16);
@@ -155,14 +155,14 @@ function pseudoRandom(r, g, b) {
   const n = Math.sin(r * 12.9898 + g * 78.233 + b * 37.719) * 43758.5453;
   return n - Math.floor(n);
 }
-function createPixelMatrix(options = {}) {
+function createAsciiMatrix(options = {}) {
   const {
     tileColorStart = "#7a3d00",
     tileColorEnd = "#ffcc33",
     jitter = 0.06,
     maxTileScale = 1
   } = options;
-  const pixelMatrix2 = (r, g, b) => {
+  const asciiMatrix2 = (r, g, b) => {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     const noise = jitter * (pseudoRandom(r, g, b) - 0.5);
     const t = Math.min(1, Math.max(0, luminance / 255 + noise));
@@ -170,11 +170,38 @@ function createPixelMatrix(options = {}) {
     const color = lerpColor(tileColorStart, tileColorEnd, t);
     return { char, color, background: "transparent" };
   };
-  pixelMatrix2.meta = { fontScale: maxTileScale };
-  return pixelMatrix2;
+  asciiMatrix2.meta = { fontScale: maxTileScale };
+  return asciiMatrix2;
 }
-var pixelMatrix = createPixelMatrix();
-var pixelMatrix_default = pixelMatrix;
+var asciiMatrix = createAsciiMatrix();
+var asciiMatrix_default = asciiMatrix;
+
+// src/templates/dotMatrix9.ts
+var LIT_PATTERNS = [
+  [false, false, false, false, false, false, false, false, false],
+  [false, false, false, false, true, false, false, false, false],
+  [false, true, false, true, false, true, false, true, false],
+  [false, true, false, true, true, true, false, true, false],
+  [true, true, true, true, true, true, true, true, true]
+];
+function pseudoRandom2(r, g, b) {
+  const n = Math.sin(r * 12.9898 + g * 78.233 + b * 37.719) * 43758.5453;
+  return n - Math.floor(n);
+}
+function createDotMatrix9(options = {}) {
+  const { litColor = "#ffffff", jitter = 0.06 } = options;
+  const dotMatrix92 = (r, g, b) => {
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+    const noise = jitter * (pseudoRandom2(r, g, b) - 0.5);
+    const t = Math.min(1, Math.max(0, luminance / 255 + noise));
+    const lit = LIT_PATTERNS[Math.min(LIT_PATTERNS.length - 1, Math.floor(t * LIT_PATTERNS.length))];
+    return { lit, color: litColor, background: "transparent" };
+  };
+  dotMatrix92.meta = { shape: "nonuple" };
+  return dotMatrix92;
+}
+var dotMatrix9 = createDotMatrix9();
+var dotMatrix9_default = dotMatrix9;
 
 // src/templates/index.ts
 var templates = {
@@ -183,7 +210,8 @@ var templates = {
   sorted: sorted_default,
   lowres: lowres_default,
   lowresInvertedAscii: lowresInvertedAscii_default,
-  pixelMatrix: pixelMatrix_default
+  asciiMatrix: asciiMatrix_default,
+  dotMatrix9: dotMatrix9_default
 };
 var TEMPLATE_NAMES = Object.keys(templates);
 
@@ -193,18 +221,32 @@ function renderTemplateToContext(imageData, template, { resolution, scale = 1, f
   const { width, height, data } = imageData;
   const scaleX = scale;
   const scaleY = scale;
+  const isNonuple = template.meta?.shape === "nonuple";
   const fontScale = template.meta?.fontScale ?? 1;
   const fontWeight = font?.weight ?? template.meta?.fontWeight ?? DEFAULT_FONT.weight;
   const fontFamily = font?.family ?? template.meta?.fontFamily ?? DEFAULT_FONT.family;
-  ctx.font = `${fontWeight} ${resolution * scale * fontScale}px "${fontFamily}"`;
+  if (!isNonuple) ctx.font = `${fontWeight} ${resolution * scale * fontScale}px "${fontFamily}"`;
   for (let y = 0; y < height; y += resolution) {
     for (let x = 0; x < width; x += resolution) {
       const idx = (y * width + x) * 4;
-      const pixel = template(data[idx], data[idx + 1], data[idx + 2]);
       const cellX = x * scaleX;
       const cellY = y * scaleY;
       const cellW = resolution * scaleX;
       const cellH = resolution * scaleY;
+      if (isNonuple) {
+        const pixel2 = template(data[idx], data[idx + 1], data[idx + 2]);
+        ctx.fillStyle = pixel2.background;
+        ctx.fillRect(cellX, cellY, cellW, cellH);
+        const subW = cellW / 3;
+        const subH = cellH / 3;
+        ctx.fillStyle = pixel2.color;
+        for (let i = 0; i < 9; i++) {
+          if (!pixel2.lit[i]) continue;
+          ctx.fillRect(cellX + i % 3 * subW, cellY + Math.floor(i / 3) * subH, subW, subH);
+        }
+        continue;
+      }
+      const pixel = template(data[idx], data[idx + 1], data[idx + 2]);
       ctx.fillStyle = pixel.background;
       ctx.fillRect(cellX, cellY, cellW, cellH);
       ctx.fillStyle = pixel.color;
@@ -252,6 +294,7 @@ function renderTemplateToSVG(imageData, template, { resolution, scale = 1, font,
   const { width, height, data } = imageData;
   const outW = width * scale;
   const outH = height * scale;
+  const isNonuple = template.meta?.shape === "nonuple";
   const fontScale = template.meta?.fontScale ?? 1;
   const fontWeight = font?.weight ?? template.meta?.fontWeight ?? DEFAULT_FONT.weight;
   const fontFamily = font?.family ?? template.meta?.fontFamily ?? DEFAULT_FONT.family;
@@ -294,30 +337,48 @@ function renderTemplateToSVG(imageData, template, { resolution, scale = 1, font,
       );
     }
   }
+  if (isNonuple) {
+    const subW = cellW / 3;
+    const rects = [];
+    for (const { x, y, pixel } of cells) {
+      const { lit, color } = pixel;
+      if (color === "transparent") continue;
+      for (let i = 0; i < 9; i++) {
+        if (!lit[i]) continue;
+        const sx = x * scale + i % 3 * subW;
+        const sy = y * scale + Math.floor(i / 3) * subW;
+        rects.push(`<rect x="${sx}" y="${sy}" width="${subW}" height="${subW}" fill="${escapeXML(color)}"/>`);
+      }
+    }
+    parts.push(...rects);
+    parts.push("</svg>");
+    return parts.join("");
+  }
   const defs = [];
   const glyphIds = /* @__PURE__ */ new Map();
   const uses = [];
   const texts = [];
   for (const { x, y, pixel } of cells) {
-    if (pixel.char.trim() === "" || pixel.color === "transparent") continue;
+    const { char, color } = pixel;
+    if (char.trim() === "" || color === "transparent") continue;
     const cx = x * scale + cellW / 2;
     const cy = y * scale + cellW / 2;
     let glyphId = null;
     if (glyphPaths) {
-      const known = glyphIds.get(pixel.char);
+      const known = glyphIds.get(char);
       if (known !== void 0) {
         glyphId = known;
       } else {
-        const d = glyphPaths.getGlyphPath(pixel.char, fontSize);
+        const d = glyphPaths.getGlyphPath(char, fontSize);
         glyphId = d === null ? null : `glyph${glyphIds.size}`;
-        glyphIds.set(pixel.char, glyphId);
+        glyphIds.set(char, glyphId);
         if (d !== null) defs.push(`<path id="${glyphId}" d="${escapeXML(d)}"/>`);
       }
     }
     if (glyphId !== null) {
-      uses.push(`<use href="#${glyphId}" x="${cx}" y="${cy}" fill="${escapeXML(pixel.color)}"/>`);
+      uses.push(`<use href="#${glyphId}" x="${cx}" y="${cy}" fill="${escapeXML(color)}"/>`);
     } else {
-      texts.push(`<text x="${cx}" y="${cy}" fill="${escapeXML(pixel.color)}">${escapeXML(pixel.char)}</text>`);
+      texts.push(`<text x="${cx}" y="${cy}" fill="${escapeXML(color)}">${escapeXML(char)}</text>`);
     }
   }
   if (defs.length > 0) parts.push(`<defs>${defs.join("")}</defs>`, ...uses);
@@ -437,12 +498,14 @@ export {
   TEMPLATE_NAMES,
   analog_default as analog,
   ascii_default as ascii,
-  createPixelMatrix,
+  asciiMatrix_default as asciiMatrix,
+  createAsciiMatrix,
+  createDotMatrix9,
+  dotMatrix9_default as dotMatrix9,
   ensureFontLoaded,
   loadFFmpeg,
   lowres_default as lowres,
   lowresInvertedAscii_default as lowresInvertedAscii,
-  pixelMatrix_default as pixelMatrix,
   processVideo,
   renderTemplateToContext,
   renderTemplateToSVG,
