@@ -80,7 +80,12 @@ interface DotMatrix9Options {
     litColor?: string;
     /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical pattern grid. Defaults to `0.06`. */
     jitter?: number;
-    /** 0..1 fraction of subtile size left as a gap between subtiles (and between cells). Defaults to `0.12`. */
+    /**
+     * 0..1 fraction of subtile size left as a gap between subtiles (and between cells).
+     * Defaults to `0.25` — at small `resolution` values a subtile can be just a few
+     * pixels wide, so the gap needs a fairly large fraction to still render as a
+     * visible border rather than rounding away to a sub-pixel line.
+     */
     gap?: number;
 }
 /**

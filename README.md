@@ -106,7 +106,7 @@ import { createDotMatrix9, renderTemplateToContext } from 'cemento-dither'
 const dotMatrix9 = createDotMatrix9({
   litColor: '#ffffff', // fill color for lit subtiles
   jitter: 0.06,        // 0..1 — luminance-bucket noise, breaks up mechanical banding
-  gap: 0.12,           // 0..1 — fraction of subtile size left as a gap between subtiles and cells
+  gap: 0.25,           // 0..1 — fraction of subtile size left as a gap between subtiles and cells
 })
 
 renderTemplateToContext(imageData, dotMatrix9, { resolution: 12, scale: 1 }, ctx)

@@ -84,8 +84,8 @@ describe('templates', () => {
     expect(custom(255, 255, 255).color).toBe('#00ff00')
   })
 
-  it('dotMatrix9 defaults to a 0.12 tile gap so subtiles/cells never touch', () => {
-    expect(templates.dotMatrix9.meta?.tileGap).toBe(0.12)
+  it('dotMatrix9 defaults to a 0.25 tile gap so subtiles/cells never touch', () => {
+    expect(templates.dotMatrix9.meta?.tileGap).toBe(0.25)
   })
 
   it('createDotMatrix9 honors a custom gap, including zero', () => {

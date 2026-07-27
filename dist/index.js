@@ -189,7 +189,7 @@ function pseudoRandom2(r, g, b) {
   return n - Math.floor(n);
 }
 function createDotMatrix9(options = {}) {
-  const { litColor = "#ffffff", jitter = 0.06, gap = 0.12 } = options;
+  const { litColor = "#ffffff", jitter = 0.06, gap = 0.25 } = options;
   const dotMatrix92 = (r, g, b) => {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     const noise = jitter * (pseudoRandom2(r, g, b) - 0.5);
