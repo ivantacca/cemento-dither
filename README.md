@@ -98,7 +98,7 @@ renderTemplateToContext(imageData, asciiMatrix, { resolution: 10, scale: 1 }, ct
 
 ### 3x3 dot-matrix halftone (`dotMatrix9`)
 
-`dotMatrix9` splits each cell into a literal 3×3 grid of 9 subtiles instead of drawing a glyph — luminance picks one of 5 fixed lit patterns, like a physical LED/VFD dot-matrix display doing ordered dithering: fully dark → center dot → a cross (no center) → cross + center → fully lit. Lit subtiles are filled with a flat `litColor` (white by default); unlit subtiles and the cell background are always transparent. Because this isn't glyph-based, it sets `.meta.shape = 'nonuple'`, which both `renderTemplateToContext` and `renderTemplateToSVG` recognize and render as 9 small rects per cell instead of text. Use it like any other template (`templates.dotMatrix9`), or customize it with `createDotMatrix9`:
+`dotMatrix9` splits each cell into a literal 3×3 grid of 9 subtiles instead of drawing a glyph — luminance picks one of 5 fixed lit patterns, like a physical LED/VFD dot-matrix display doing ordered dithering: fully dark → center dot → a cross (no center) → cross + center → fully lit. Lit subtiles are filled with a flat `litColor` (white by default); unlit subtiles and the cell background are always transparent. Each lit subtile is inset by `gap` on every side, so subtiles never touch each other — either within a cell or across a cell boundary. Because this isn't glyph-based, it sets `.meta.shape = 'nonuple'`, which both `renderTemplateToContext` and `renderTemplateToSVG` recognize and render as 9 small rects per cell instead of text. Use it like any other template (`templates.dotMatrix9`), or customize it with `createDotMatrix9`:
 
 ```ts
 import { createDotMatrix9, renderTemplateToContext } from 'cemento-dither'
@@ -106,6 +106,7 @@ import { createDotMatrix9, renderTemplateToContext } from 'cemento-dither'
 const dotMatrix9 = createDotMatrix9({
   litColor: '#ffffff', // fill color for lit subtiles
   jitter: 0.06,        // 0..1 — luminance-bucket noise, breaks up mechanical banding
+  gap: 0.12,           // 0..1 — fraction of subtile size left as a gap between subtiles and cells
 })
 
 renderTemplateToContext(imageData, dotMatrix9, { resolution: 12, scale: 1 }, ctx)
@@ -116,7 +117,7 @@ renderTemplateToContext(imageData, dotMatrix9, { resolution: 12, scale: 1 }, ctx
 - `templates: Record<string, Template>` — the 7 built-in templates, keyed by name.
 - `TEMPLATE_NAMES: string[]` — `Object.keys(templates)`.
 - `createAsciiMatrix(options?: AsciiMatrixOptions): Template` — builds a customized `asciiMatrix` template (`tileColorStart`, `tileColorEnd`, `jitter`, `maxTileScale`, all optional).
-- `createDotMatrix9(options?: DotMatrix9Options): Template` — builds a customized `dotMatrix9` template (`litColor`, `jitter`, all optional).
+- `createDotMatrix9(options?: DotMatrix9Options): Template` — builds a customized `dotMatrix9` template (`litColor`, `jitter`, `gap`, all optional).
 - `processVideo(options: ProcessVideoOptions): Promise<Blob>` — runs extract → per-frame render → re-encode against the given `ffmpeg` instance, waits for `font` to be ready, and returns the output mp4 as a `Blob`.
 - `renderTemplateToContext(imageData, template, { resolution, scale, font }, ctx)` — draws one frame through a template onto any 2D canvas context.
 - `ensureFontLoaded(family: string, weight?: number): Promise<void>` — waits for a font already registered on the page (via `<link>`, `@font-face`, or `FontFace`) to be ready for Canvas2D. Does not fetch or register fonts itself.

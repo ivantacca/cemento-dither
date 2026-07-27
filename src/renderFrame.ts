@@ -50,10 +50,18 @@ export function renderTemplateToContext(
 
         const subW = cellW / 3
         const subH = cellH / 3
+        const tileGap = template.meta?.tileGap ?? 0
+        const gapW = subW * tileGap
+        const gapH = subH * tileGap
         ctx.fillStyle = pixel.color
         for (let i = 0; i < 9; i++) {
           if (!pixel.lit[i]) continue
-          ctx.fillRect(cellX + (i % 3) * subW, cellY + Math.floor(i / 3) * subH, subW, subH)
+          ctx.fillRect(
+            cellX + (i % 3) * subW + gapW / 2,
+            cellY + Math.floor(i / 3) * subH + gapH / 2,
+            Math.max(0, subW - gapW),
+            Math.max(0, subH - gapH)
+          )
         }
         continue
       }

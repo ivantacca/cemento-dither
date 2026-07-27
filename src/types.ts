@@ -19,6 +19,8 @@ export interface TemplateMeta {
   fontFamily?: string
   /** `'nonuple'` templates return a `NonuplePixel` (9 subtiles) instead of a glyph `Pixel`. Defaults to `'glyph'`. */
   shape?: 'glyph' | 'nonuple'
+  /** For `'nonuple'` templates: 0..1 fraction of subtile size left as a gap between subtiles. Defaults to `0`. */
+  tileGap?: number
 }
 
 /**

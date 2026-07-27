@@ -189,7 +189,7 @@ function pseudoRandom2(r, g, b) {
   return n - Math.floor(n);
 }
 function createDotMatrix9(options = {}) {
-  const { litColor = "#ffffff", jitter = 0.06 } = options;
+  const { litColor = "#ffffff", jitter = 0.06, gap = 0.12 } = options;
   const dotMatrix92 = (r, g, b) => {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     const noise = jitter * (pseudoRandom2(r, g, b) - 0.5);
@@ -197,7 +197,7 @@ function createDotMatrix9(options = {}) {
     const lit = LIT_PATTERNS[Math.min(LIT_PATTERNS.length - 1, Math.floor(t * LIT_PATTERNS.length))];
     return { lit, color: litColor, background: "transparent" };
   };
-  dotMatrix92.meta = { shape: "nonuple" };
+  dotMatrix92.meta = { shape: "nonuple", tileGap: gap };
   return dotMatrix92;
 }
 var dotMatrix9 = createDotMatrix9();
@@ -239,10 +239,18 @@ function renderTemplateToContext(imageData, template, { resolution, scale = 1, f
         ctx.fillRect(cellX, cellY, cellW, cellH);
         const subW = cellW / 3;
         const subH = cellH / 3;
+        const tileGap = template.meta?.tileGap ?? 0;
+        const gapW = subW * tileGap;
+        const gapH = subH * tileGap;
         ctx.fillStyle = pixel2.color;
         for (let i = 0; i < 9; i++) {
           if (!pixel2.lit[i]) continue;
-          ctx.fillRect(cellX + i % 3 * subW, cellY + Math.floor(i / 3) * subH, subW, subH);
+          ctx.fillRect(
+            cellX + i % 3 * subW + gapW / 2,
+            cellY + Math.floor(i / 3) * subH + gapH / 2,
+            Math.max(0, subW - gapW),
+            Math.max(0, subH - gapH)
+          );
         }
         continue;
       }
@@ -339,15 +347,18 @@ function renderTemplateToSVG(imageData, template, { resolution, scale = 1, font,
   }
   if (isNonuple) {
     const subW = cellW / 3;
+    const tileGap = template.meta?.tileGap ?? 0;
+    const gapW = subW * tileGap;
+    const tileSize = Math.max(0, subW - gapW);
     const rects = [];
     for (const { x, y, pixel } of cells) {
       const { lit, color } = pixel;
       if (color === "transparent") continue;
       for (let i = 0; i < 9; i++) {
         if (!lit[i]) continue;
-        const sx = x * scale + i % 3 * subW;
-        const sy = y * scale + Math.floor(i / 3) * subW;
-        rects.push(`<rect x="${sx}" y="${sy}" width="${subW}" height="${subW}" fill="${escapeXML(color)}"/>`);
+        const sx = x * scale + i % 3 * subW + gapW / 2;
+        const sy = y * scale + Math.floor(i / 3) * subW + gapW / 2;
+        rects.push(`<rect x="${sx}" y="${sy}" width="${tileSize}" height="${tileSize}" fill="${escapeXML(color)}"/>`);
       }
     }
     parts.push(...rects);

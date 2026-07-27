@@ -15,6 +15,8 @@ export interface DotMatrix9Options {
   litColor?: string
   /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical pattern grid. Defaults to `0.06`. */
   jitter?: number
+  /** 0..1 fraction of subtile size left as a gap between subtiles (and between cells). Defaults to `0.12`. */
+  gap?: number
 }
 
 // Deterministic per-pixel "noise" (sine hash, a classic shader dithering trick) — the closest
@@ -31,7 +33,7 @@ function pseudoRandom(r: number, g: number, b: number): number {
  * the cell background are always transparent.
  */
 export function createDotMatrix9(options: DotMatrix9Options = {}): Template {
-  const { litColor = '#ffffff', jitter = 0.06 } = options
+  const { litColor = '#ffffff', jitter = 0.06, gap = 0.12 } = options
 
   const dotMatrix9: Template = (r, g, b) => {
     // perceived luminance — weights match human eye sensitivity
@@ -43,7 +45,7 @@ export function createDotMatrix9(options: DotMatrix9Options = {}): Template {
 
     return { lit, color: litColor, background: 'transparent' }
   }
-  dotMatrix9.meta = { shape: 'nonuple' }
+  dotMatrix9.meta = { shape: 'nonuple', tileGap: gap }
 
   return dotMatrix9
 }

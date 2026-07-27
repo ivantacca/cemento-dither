@@ -152,17 +152,21 @@ export function renderTemplateToSVG(
   }
 
   if (isNonuple) {
-    // Each lit subtile is its own small <rect> — no font/glyph machinery involved.
+    // Each lit subtile is its own small <rect>, inset by `tileGap` on every side so subtiles
+    // don't touch each other or subtiles in neighboring cells — no font/glyph machinery involved.
     const subW = cellW / 3
+    const tileGap = template.meta?.tileGap ?? 0
+    const gapW = subW * tileGap
+    const tileSize = Math.max(0, subW - gapW)
     const rects: string[] = []
     for (const { x, y, pixel } of cells) {
       const { lit, color } = pixel as NonuplePixel
       if (color === 'transparent') continue
       for (let i = 0; i < 9; i++) {
         if (!lit[i]) continue
-        const sx = x * scale + (i % 3) * subW
-        const sy = y * scale + Math.floor(i / 3) * subW
-        rects.push(`<rect x="${sx}" y="${sy}" width="${subW}" height="${subW}" fill="${escapeXML(color)}"/>`)
+        const sx = x * scale + (i % 3) * subW + gapW / 2
+        const sy = y * scale + Math.floor(i / 3) * subW + gapW / 2
+        rects.push(`<rect x="${sx}" y="${sy}" width="${tileSize}" height="${tileSize}" fill="${escapeXML(color)}"/>`)
       }
     }
     parts.push(...rects)

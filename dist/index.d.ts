@@ -17,6 +17,8 @@ interface TemplateMeta {
     fontFamily?: string;
     /** `'nonuple'` templates return a `NonuplePixel` (9 subtiles) instead of a glyph `Pixel`. Defaults to `'glyph'`. */
     shape?: 'glyph' | 'nonuple';
+    /** For `'nonuple'` templates: 0..1 fraction of subtile size left as a gap between subtiles. Defaults to `0`. */
+    tileGap?: number;
 }
 /**
  * A template maps a raw RGB pixel to a render unit — a glyph `Pixel` by default, or a 3x3
@@ -78,6 +80,8 @@ interface DotMatrix9Options {
     litColor?: string;
     /** 0..1 amount of luminance-bucket noise, to avoid a too-mechanical pattern grid. Defaults to `0.06`. */
     jitter?: number;
+    /** 0..1 fraction of subtile size left as a gap between subtiles (and between cells). Defaults to `0.12`. */
+    gap?: number;
 }
 /**
  * 3x3 dot-matrix halftone: each cell is split into 9 subtiles, and luminance picks one of 5
