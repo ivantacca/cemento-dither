@@ -77,9 +77,9 @@ describe('templates', () => {
     const stable = createDotMatrix9({ jitter: 0 })
     const levels: { lit: boolean[]; opacity: number }[] = [
       { lit: [false, false, false, false, false, false, false, false, false], opacity: 1 }, // 1: black
-      { lit: [false, false, false, false, true, false, false, false, false], opacity: 0.65 }, // 2: center
-      { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.65 }, // 3: corners
-      { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.65 }, // 4: corners+center
+      { lit: [false, true, false, true, false, true, false, true, false], opacity: 0.5 }, // 2: cross arms
+      { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.5 }, // 3: corners
+      { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.5 }, // 4: corners+center
       { lit: [false, true, false, true, false, true, false, true, false], opacity: 1 }, // 5: cross arms
       { lit: [true, false, true, false, false, false, true, false, true], opacity: 1 }, // 6: corners
       { lit: [true, false, true, false, true, false, true, false, true], opacity: 1 }, // 7: corners+center

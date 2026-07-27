@@ -10,16 +10,17 @@ interface Level {
 //   4 5 6
 //   7 8 9
 // 7 brightness levels, mixing spatial coverage (which subtiles light up) with opacity, so
-// there are more distinguishable steps than a pure lit/unlit pattern ramp would give:
-//   1: full black                     5: 2,4,6,8 @ 100%
-//   2: center (5) @ 65%               6: 1,3,7,9 @ 100%
-//   3: 1,3,7,9 @ 65%                  7: 1,3,5,7,9 @ 100%
-//   4: 1,3,5,7,9 @ 65%
+// there are more distinguishable steps than a pure lit/unlit pattern ramp would give.
+// Levels 2-4 (@ 50%) mirror levels 5-7 (@ 100%) with the same shape progression:
+//   1: full black                     5: 2,4,6,8      @ 100%
+//   2: 2,4,6,8 (cross arms) @ 50%     6: 1,3,7,9      @ 100%
+//   3: 1,3,7,9 (corners)    @ 50%     7: 1,3,5,7,9    @ 100%
+//   4: 1,3,5,7,9             @ 50%
 const LEVELS: Level[] = [
   { lit: [false, false, false, false, false, false, false, false, false], opacity: 1 },
-  { lit: [false, false, false, false, true, false, false, false, false], opacity: 0.65 },
-  { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.65 },
-  { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.65 },
+  { lit: [false, true, false, true, false, true, false, true, false], opacity: 0.5 },
+  { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.5 },
+  { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.5 },
   { lit: [false, true, false, true, false, true, false, true, false], opacity: 1 },
   { lit: [true, false, true, false, false, false, true, false, true], opacity: 1 },
   { lit: [true, false, true, false, true, false, true, false, true], opacity: 1 },

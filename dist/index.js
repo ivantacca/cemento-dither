@@ -179,9 +179,9 @@ var asciiMatrix_default = asciiMatrix;
 // src/templates/dotMatrix9.ts
 var LEVELS = [
   { lit: [false, false, false, false, false, false, false, false, false], opacity: 1 },
-  { lit: [false, false, false, false, true, false, false, false, false], opacity: 0.65 },
-  { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.65 },
-  { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.65 },
+  { lit: [false, true, false, true, false, true, false, true, false], opacity: 0.5 },
+  { lit: [true, false, true, false, false, false, true, false, true], opacity: 0.5 },
+  { lit: [true, false, true, false, true, false, true, false, true], opacity: 0.5 },
   { lit: [false, true, false, true, false, true, false, true, false], opacity: 1 },
   { lit: [true, false, true, false, false, false, true, false, true], opacity: 1 },
   { lit: [true, false, true, false, true, false, true, false, true], opacity: 1 }

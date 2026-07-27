@@ -103,9 +103,9 @@ renderTemplateToContext(imageData, asciiMatrix, { resolution: 10, scale: 1 }, ct
 | Level | Lit positions (1-9, row-major) | Opacity |
 | --- | --- | --- |
 | 1 (darkest) | none | — |
-| 2 | 5 (center) | 65% |
-| 3 | 1,3,7,9 (corners) | 65% |
-| 4 | 1,3,5,7,9 (corners + center) | 65% |
+| 2 | 2,4,6,8 (cross arms) | 50% |
+| 3 | 1,3,7,9 (corners) | 50% |
+| 4 | 1,3,5,7,9 (corners + center) | 50% |
 | 5 | 2,4,6,8 (cross arms) | 100% |
 | 6 | 1,3,7,9 (corners) | 100% |
 | 7 (brightest) | 1,3,5,7,9 (corners + center) | 100% |
