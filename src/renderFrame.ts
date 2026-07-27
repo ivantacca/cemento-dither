@@ -1,4 +1,4 @@
-import type { CanvasContext2D, RenderFont, Template } from './types.js'
+import type { CanvasContext2D, NonuplePixel, Pixel, RenderFont, Template } from './types.js'
 
 export const DEFAULT_FONT: Required<RenderFont> = { family: 'Space Mono', weight: 400 }
 
@@ -27,21 +27,49 @@ export function renderTemplateToContext(
   const { width, height, data } = imageData
   const scaleX = scale
   const scaleY = scale
+  const isNonuple = template.meta?.shape === 'nonuple'
 
   const fontScale = template.meta?.fontScale ?? 1
   const fontWeight = font?.weight ?? template.meta?.fontWeight ?? DEFAULT_FONT.weight
   const fontFamily = font?.family ?? template.meta?.fontFamily ?? DEFAULT_FONT.family
-  ctx.font = `${fontWeight} ${resolution * scale * fontScale}px "${fontFamily}"`
+  if (!isNonuple) ctx.font = `${fontWeight} ${resolution * scale * fontScale}px "${fontFamily}"`
 
   for (let y = 0; y < height; y += resolution) {
     for (let x = 0; x < width; x += resolution) {
       const idx = (y * width + x) * 4
-      const pixel = template(data[idx], data[idx + 1], data[idx + 2])
-
       const cellX = x * scaleX
       const cellY = y * scaleY
       const cellW = resolution * scaleX
       const cellH = resolution * scaleY
+
+      if (isNonuple) {
+        const pixel = template(data[idx], data[idx + 1], data[idx + 2]) as NonuplePixel
+
+        ctx.globalAlpha = 1
+        ctx.fillStyle = pixel.background
+        ctx.fillRect(cellX, cellY, cellW, cellH)
+
+        const subW = cellW / 3
+        const subH = cellH / 3
+        const tileGap = template.meta?.tileGap ?? 0
+        const gapW = subW * tileGap
+        const gapH = subH * tileGap
+        ctx.fillStyle = pixel.color
+        ctx.globalAlpha = pixel.opacity ?? 1
+        for (let i = 0; i < 9; i++) {
+          if (!pixel.lit[i]) continue
+          ctx.fillRect(
+            cellX + (i % 3) * subW + gapW / 2,
+            cellY + Math.floor(i / 3) * subH + gapH / 2,
+            Math.max(0, subW - gapW),
+            Math.max(0, subH - gapH)
+          )
+        }
+        ctx.globalAlpha = 1
+        continue
+      }
+
+      const pixel = template(data[idx], data[idx + 1], data[idx + 2]) as Pixel
 
       ctx.fillStyle = pixel.background
       ctx.fillRect(cellX, cellY, cellW, cellH)

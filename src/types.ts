@@ -6,14 +6,30 @@ export interface Pixel {
   background: string
 }
 
+/** A 3x3 grid of subtiles (row-major, index 0..8 = top-left..bottom-right) instead of a glyph. */
+export interface NonuplePixel {
+  lit: boolean[]
+  color: string
+  background: string
+  /** 0..1 opacity applied to lit subtiles. Defaults to `1` (fully opaque) when omitted. */
+  opacity?: number
+}
+
 export interface TemplateMeta {
   fontScale?: number
   fontWeight?: number
   fontFamily?: string
+  /** `'nonuple'` templates return a `NonuplePixel` (9 subtiles) instead of a glyph `Pixel`. Defaults to `'glyph'`. */
+  shape?: 'glyph' | 'nonuple'
+  /** For `'nonuple'` templates: 0..1 fraction of subtile size left as a gap between subtiles. Defaults to `0`. */
+  tileGap?: number
 }
 
-/** A template maps a raw RGB pixel to a glyph + colors. Optional `.meta` tunes font rendering. */
-export type Template = ((r: number, g: number, b: number) => Pixel) & { meta?: TemplateMeta }
+/**
+ * A template maps a raw RGB pixel to a render unit — a glyph `Pixel` by default, or a 3x3
+ * `NonuplePixel` when `.meta.shape === 'nonuple'`. Optional `.meta` also tunes font rendering.
+ */
+export type Template = ((r: number, g: number, b: number) => Pixel | NonuplePixel) & { meta?: TemplateMeta }
 
 export type Phase = 'extracting' | 'processing' | 'encoding'
 
